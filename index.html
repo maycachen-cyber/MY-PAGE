@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Трекер открывашек от банок</title>
+    
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        silver: '#e2e8f0',
+                        gold: '#fbbf24',
+                        red: '#ef4444',
+                        black: '#3f3f46',
+                        green: '#22c55e',
+                        blue: '#3b82f6',
+                        orange: '#f97316'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; }
+        .tab-card { transition: transform 0.2s, box-shadow 0.2s; }
+        .tab-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5); }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const bgColor = "#1f2937"; 
+
+        const StandardTab = ({ color, rimColor }) => (
+            <svg width="48" height="72" viewBox="0 0 40 60" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-lg">
+                {rimColor && <rect x="3" y="3" width="34" height="54" rx="12" fill={rimColor} />}
+                <rect x="5" y="5" width="30" height="50" rx="10" fill={color} />
+                <circle cx="20" cy="18" r="6" fill={bgColor} />
+                <rect x="10" y="30" width="20" height="18" rx="5" fill={bgColor} />
+            </svg>
+        );
+
+        const SquareTab = ({ color }) => (
+            <svg width="48" height="72" viewBox="0 0 40 60" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-lg">
+                <rect x="2" y="5" width="36" height="50" rx="4" fill={color} />
+                <rect x="12" y="10" width="16" height="16" rx="2" fill={bgColor} />
+                <rect x="8" y="32" width="24" height="18" rx="2" fill={bgColor} />
+            </svg>
+        );
+
+        const RedBullTab = () => (
+            <svg width="48" height="72" viewBox="0 0 40 60" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-lg">
+                <rect x="5" y="5" width="30" height="50" rx="10" fill="#e2e8f0" />
+                <circle cx="20" cy="18" r="6" fill={bgColor} />
+                <polygon points="20,28 26,42 14,42" fill={bgColor} />
+                <path d="M10 40 L20 48 L30 40" stroke="#3b82f6" strokeWidth="2" fill="none" />
+            </svg>
+        );
+
+        const FishTab = ({ color }) => (
+            <svg width="60" height="48" viewBox="0 0 50 40" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-lg">
+                <path d="M5 20 C5 5, 45 5, 45 20 L45 35 C45 40, 5 40, 5 35 Z" fill={color} />
+                <path d="M15 20 C15 15, 35 15, 35 20 L35 30 C35 32, 15 32, 15 30 Z" fill={bgColor} />
+            </svg>
+        );
+
+        const RingTab = ({ color }) => (
+            <svg width="48" height="48" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-lg">
+                <circle cx="20" cy="20" r="16" stroke={color} strokeWidth="4" fill="none" />
+                <circle cx="20" cy="20" r="12" stroke="#52525b" strokeWidth="1" fill="none" />
+            </svg>
+        );
+
+        const MonsterTab = ({ color, logoColor }) => (
+            <svg width="48" height="72" viewBox="0 0 40 60" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-lg">
+                <rect x="5" y="5" width="30" height="50" rx="10" fill={color} />
+                <circle cx="20" cy="18" r="6" fill={bgColor} />
+                <path d="M 14 42 L 16 30 L 20 38 L 24 30 L 26 42 L 23 42 L 22 34 L 20 39 L 18 34 L 17 42 Z" fill={logoColor} />
+            </svg>
+        );
+
+        const initialData = [
+            { id: 1, name: 'Серебряные (обычные)', count: 137, icon: <StandardTab color="#e2e8f0" /> },
+            { id: 2, name: 'Квадратные (серебро)', count: 45, icon: <SquareTab color="#e2e8f0" /> },
+            { id: 3, name: 'От Редбулла', count: 2, icon: <RedBullTab /> },
+            { id: 4, name: 'Золотые', count: 78, icon: <StandardTab color="#fbbf24" /> },
+            { id: 5, name: 'Красные', count: 15, icon: <StandardTab color="#ef4444" /> },
+            { id: 6, name: 'Чёрные', count: 2, icon: <StandardTab color="#3f3f46" /> },
+            { id: 7, name: 'Зелёные', count: 2, icon: <StandardTab color="#22c55e" /> },
+            { id: 8, name: 'Синяя', count: 1, icon: <StandardTab color="#3b82f6" /> },
+            { id: 9, name: 'Снизу оранжевая', count: 1, icon: <StandardTab color="#e2e8f0" rimColor="#f97316" /> },
+            { id: 10, name: 'От рыбной консервы', count: 1, icon: <FishTab color="#e2e8f0" /> },
+            { id: 11, name: 'Кольцо для ключей', count: 1, icon: <RingTab color="#a1a1aa" /> },
+            { id: 12, name: 'Снизу золотая', count: 1, icon: <StandardTab color="#e2e8f0" rimColor="#fbbf24" /> },
+            { id: 13, name: 'Небесно-голубые', count: 0, icon: <StandardTab color="#38bdf8" /> },
+            { id: 14, name: 'Ярко-розовые', count: 0, icon: <SquareTab color="#f472b6" /> },
+            { id: 15, name: 'Фиолетовые', count: 0, icon: <StandardTab color="#a855f7" /> },
+            { id: 16, name: 'Жёлтые', count: 0, icon: <StandardTab color="#eab308" /> },
+            { id: 17, name: 'От чёрного монстра без сахара', count: 0, icon: <MonsterTab color="#18181b" logoColor="#e2e8f0" /> }
+        ];
+
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyEtDUH9eY-4uvmn9BiVMtOmJvJGkIMLFOzc81L9MTwY1JmkoQHnhYu-_evhfIcVajq/exec';
+
+        function App() {
+            const [items, setItems] = React.useState(initialData);
+            const [isLoading, setIsLoading] = React.useState(true);
+
+            React.useEffect(() => {
+                // ПЕРВЫЙ FETCH - Загрузка данных (его мы не трогаем)
+                fetch(SCRIPT_URL)
+                    .then(res => res.text())
+                    .then(text => {
+                        if (text && text !== "[]") {
+                            try {
+                                const savedCounts = JSON.parse(text);
+                                setItems(initialData.map(initialItem => {
+                                    const savedItem = savedCounts.find(s => s.id === initialItem.id);
+                                    return { ...initialItem, count: savedItem ? savedItem.count : initialItem.count };
+                                }));
+                            } catch (e) {
+                                console.error("Ошибка чтения данных", e);
+                            }
+                        }
+                        setIsLoading(false);
+                    })
+                    .catch(err => {
+                        console.error("Ошибка соединения с Диском:", err);
+                        setIsLoading(false);
+                    });
+            }, []);
+
+            const updateCount = (id, delta) => {
+                const newItems = items.map(item => {
+                    if (item.id === id) {
+                        return { ...item, count: Math.max(0, item.count + delta) };
+                    }
+                    return item;
+                });
+                setItems(newItems);
+
+                const countsOnly = newItems.map(item => ({ id: item.id, count: item.count }));
+                
+                // ВТОРОЙ FETCH - Сохранение данных (добавили mode: 'no-cors' сюда)
+                fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8',
+                    },
+                    body: JSON.stringify(countsOnly)
+                }).catch(err => console.error("Ошибка сохранения на Диск:", err));
+            };
+
+            const totalCount = items.reduce((sum, item) => sum + item.count, 0);
+            const totalSilver = items.find(i => i.id === 1).count + items.find(i => i.id === 2).count + items.find(i => i.id === 3).count;
+
+            return (
+                <div className="max-w-6xl mx-auto p-6">
+                    <header className="mb-10 text-center">
+                        <h1 className="text-4xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-gray-200 to-gray-500">
+                            Коллекция открывашек
+                        </h1>
+                        <div className="flex justify-center gap-6 text-xl">
+                            <div className="bg-gray-800 px-6 py-3 rounded-2xl shadow-inner border border-gray-700">
+                                <span className="text-gray-400 mr-2">Всего собрано:</span>
+                                <span className="font-bold text-2xl text-white">{totalCount}</span>
+                            </div>
+                            <div className="bg-gray-800 px-6 py-3 rounded-2xl shadow-inner border border-gray-700">
+                                <span className="text-gray-400 mr-2">Всего серебряных:</span>
+                                <span className="font-bold text-2xl text-silver">{totalSilver}</span>
+                            </div>
+                        </div>
+                    </header>
+
+                    {isLoading ? (
+                        <div className="text-center text-gray-400 text-xl py-20 flex flex-col items-center">
+                            <svg className="animate-spin h-10 w-10 text-white mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Загрузка коллекции с Диска...
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                            {items.map(item => (
+                                <div key={item.id} className="tab-card bg-gray-800 rounded-2xl p-6 flex flex-col items-center justify-between border border-gray-700 shadow-lg h-64">
+                                    <div className="h-24 flex items-center justify-center mb-4">
+                                        {item.icon}
+                                    </div>
+                                    <h2 className="text-lg font-semibold text-center mb-4 min-h-[3rem] flex items-center">
+                                        {item.name}
+                                    </h2>
+                                    
+                                    <div className="flex items-center justify-between w-full bg-gray-900 rounded-xl p-2">
+                                        <button 
+                                            onClick={() => updateCount(item.id, -1)}
+                                            className="w-10 h-10 rounded-lg bg-gray-700 hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center text-xl font-bold focus:outline-none"
+                                        >
+                                            −
+                                        </button>
+                                        <span className="text-2xl font-mono font-bold w-16 text-center">
+                                            {item.count}
+                                        </span>
+                                        <button 
+                                            onClick={() => updateCount(item.id, 1)}
+                                            className="w-10 h-10 rounded-lg bg-gray-700 hover:bg-green-500 hover:text-white transition-colors flex items-center justify-center text-xl font-bold focus:outline-none"
+                                        >
+                                            +
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
